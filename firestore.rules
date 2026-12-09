@@ -1,0 +1,399 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidPlatform(p) {
+      return p in ['PC', 'PS5', 'Xbox', 'Switch', 'Steam Deck', 'Mobile'];
+    }
+
+    function isValidGenre(g) {
+      return g in ['Anime', 'Movie', 'Cartoon', 'Original'];
+    }
+
+    function isValidPlayMode(m) {
+      return m in ['Offline / Single-Player', 'Co-Op / Online', 'Couch / Local'];
+    }
+
+    function isValidMomentType(t) {
+      return t in ['Clutch', 'Epic Fail', 'Trash Talk', 'Boss Clear', 'Strategy Call'];
+    }
+
+    function isValidAbilityCategory(c) {
+      return c in ['Tactical', 'Banter', 'Memory', 'Vision', 'Highlight'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'preferredPlatform',
+          'banterLevel', 'activeCompanionId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'preferredPlatform',
+          'banterLevel', 'activeCompanionId', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && isValidPlatform(data.preferredPlatform)
+        && data.banterLevel is int && data.banterLevel >= 1 && data.banterLevel <= 3
+        && isValidId(data.activeCompanionId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompanion(data, companionId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'genre', 'sourceInspiration', 'tagline',
+          'personality', 'trashTalkStyle', 'voiceName', 'voiceStylePrompt',
+          'avatarColor', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'genre', 'sourceInspiration', 'tagline',
+          'personality', 'trashTalkStyle', 'voiceName', 'voiceStylePrompt',
+          'avatarColor', 'avatarUrl', 'createdAt', 'updatedAt'
+        ])
+        && data.id == companionId
+        && isValidId(data.id)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && isValidGenre(data.genre)
+        && data.sourceInspiration is string && data.sourceInspiration.size() >= 1 && data.sourceInspiration.size() <= 80
+        && data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 120
+        && data.personality is string && data.personality.size() >= 1 && data.personality.size() <= 1000
+        && data.trashTalkStyle is string && data.trashTalkStyle.size() >= 1 && data.trashTalkStyle.size() <= 400
+        && data.voiceName is string && data.voiceName.size() >= 1 && data.voiceName.size() <= 64
+        && data.voiceStylePrompt is string && data.voiceStylePrompt.size() >= 1 && data.voiceStylePrompt.size() <= 240
+        && data.avatarColor is string && data.avatarColor.size() >= 4 && data.avatarColor.size() <= 24
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAbility(data, abilityId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'description', 'category',
+          'triggerPhrase', 'behaviorInstruction', 'quickTriggerLabel',
+          'effectSummary', 'enabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'description', 'category',
+          'triggerPhrase', 'behaviorInstruction', 'quickTriggerLabel',
+          'effectSummary', 'enabled', 'createdAt', 'updatedAt'
+        ])
+        && data.id == abilityId
+        && isValidId(data.id)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && isValidAbilityCategory(data.category)
+        && data.triggerPhrase is string && data.triggerPhrase.size() >= 1 && data.triggerPhrase.size() <= 80
+        && data.behaviorInstruction is string && data.behaviorInstruction.size() >= 1 && data.behaviorInstruction.size() <= 600
+        && data.quickTriggerLabel is string && data.quickTriggerLabel.size() >= 1 && data.quickTriggerLabel.size() <= 40
+        && data.effectSummary is string && data.effectSummary.size() >= 1 && data.effectSummary.size() <= 200
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSession(data, sessionId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'gameTitle', 'platform', 'playMode',
+          'companionId', 'companionName', 'status', 'summary',
+          'memorableQuotes', 'playerTendencies', 'durationSeconds',
+          'startedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'gameTitle', 'platform', 'playMode',
+          'companionId', 'companionName', 'status', 'summary',
+          'memorableQuotes', 'playerTendencies', 'durationSeconds',
+          'startedAt', 'endedAt', 'updatedAt'
+        ])
+        && data.id == sessionId
+        && isValidId(data.id)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.gameTitle is string && data.gameTitle.size() >= 1 && data.gameTitle.size() <= 100
+        && isValidPlatform(data.platform)
+        && isValidPlayMode(data.playMode)
+        && isValidId(data.companionId)
+        && data.companionName is string && data.companionName.size() >= 1 && data.companionName.size() <= 60
+        && data.status in ['active', 'completed']
+        && data.summary is string && data.summary.size() <= 1500
+        && data.memorableQuotes is list
+        && data.memorableQuotes.size() <= 8
+        && (data.memorableQuotes.size() == 0 || (data.memorableQuotes[0] is string && data.memorableQuotes[0].size() <= 240))
+        && data.playerTendencies is string && data.playerTendencies.size() <= 500
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+        && data.startedAt is timestamp
+        && (!('endedAt' in data) || data.endedAt is timestamp)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSessionMessage(data, messageId) {
+      return data.keys().hasAll(['id', 'ownerId', 'role', 'text', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'role', 'text', 'createdAt'])
+        && data.id == messageId
+        && isValidId(data.id)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.role in ['user', 'companion', 'event']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidHighlight(data, highlightId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'gameTitle', 'platform', 'companionId',
+          'companionName', 'voiceName', 'title', 'momentType',
+          'companionReaction', 'playerNote', 'thumbnailAsset',
+          'durationLabel', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'sessionId', 'gameTitle', 'platform', 'companionId',
+          'companionName', 'voiceName', 'title', 'momentType',
+          'companionReaction', 'playerNote', 'thumbnailAsset',
+          'durationLabel', 'createdAt'
+        ])
+        && data.id == highlightId
+        && isValidId(data.id)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 128))
+        && data.gameTitle is string && data.gameTitle.size() >= 1 && data.gameTitle.size() <= 100
+        && isValidPlatform(data.platform)
+        && isValidId(data.companionId)
+        && data.companionName is string && data.companionName.size() >= 1 && data.companionName.size() <= 60
+        && data.voiceName is string && data.voiceName.size() >= 1 && data.voiceName.size() <= 64
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && isValidMomentType(data.momentType)
+        && data.companionReaction is string && data.companionReaction.size() >= 1 && data.companionReaction.size() <= 500
+        && data.playerNote is string && data.playerNote.size() <= 300
+        && data.thumbnailAsset is string && data.thumbnailAsset.size() <= 300
+        && data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 16
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPhoneLink(data, pairCode) {
+      return pairCode is string
+        && pairCode.size() >= 6
+        && pairCode.size() <= 12
+        && pairCode.matches('^[A-Z0-9]+$')
+        && data.keys().hasAll([
+          'pairCode', 'ownerId', 'platform', 'gameTitle',
+          'companionId', 'phoneConnected', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pairCode', 'ownerId', 'platform', 'gameTitle',
+          'companionId', 'phoneConnected', 'createdAt', 'updatedAt'
+        ])
+        && data.pairCode == pairCode
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidPlatform(data.platform)
+        && data.gameTitle is string && data.gameTitle.size() <= 100
+        && isValidId(data.companionId)
+        && data.phoneConnected is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoURL', 'preferredPlatform',
+          'banterLevel', 'activeCompanionId', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /companions/{companionId} {
+      allow get: if isSignedIn() && isValidId(companionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(companionId)
+        && isValidCompanion(incoming(), companionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(companionId)
+        && existing().ownerId == request.auth.uid
+        && isValidCompanion(incoming(), companionId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'genre', 'sourceInspiration', 'tagline', 'personality',
+          'trashTalkStyle', 'voiceName', 'voiceStylePrompt', 'avatarColor',
+          'avatarUrl', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(companionId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /abilities/{abilityId} {
+      allow get: if isSignedIn() && isValidId(abilityId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(abilityId)
+        && isValidAbility(incoming(), abilityId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(abilityId)
+        && existing().ownerId == request.auth.uid
+        && isValidAbility(incoming(), abilityId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'description', 'category', 'triggerPhrase',
+            'behaviorInstruction', 'quickTriggerLabel', 'effectSummary',
+            'enabled', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(abilityId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(sessionId)
+        && isValidSession(incoming(), sessionId)
+        && incoming().status == 'active'
+        && incoming().startedAt == request.time
+        && incoming().updatedAt == request.time
+        && !('endedAt' in incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(sessionId)
+        && existing().ownerId == request.auth.uid
+        && existing().status == 'active'
+        && isValidSession(incoming(), sessionId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().startedAt == existing().startedAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().status == 'active' && incoming().diff(existing()).affectedKeys().hasOnly([
+            'durationSeconds', 'summary', 'memorableQuotes', 'playerTendencies', 'updatedAt'
+          ])) ||
+          (incoming().status == 'completed' && incoming().endedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'summary', 'memorableQuotes', 'playerTendencies', 'durationSeconds', 'endedAt', 'updatedAt'
+          ]))
+        );
+      allow delete: if isVerifiedUser() && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(sessionId)
+          && isValidId(messageId)
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && isValidId(sessionId)
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerId == request.auth.uid
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(sessionId)
+          && isValidId(messageId)
+          && isValidSessionMessage(incoming(), messageId)
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.status == 'active';
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(sessionId)
+          && isValidId(messageId)
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    match /highlights/{highlightId} {
+      allow get: if isSignedIn() && isValidId(highlightId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(highlightId)
+        && isValidHighlight(incoming(), highlightId)
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(highlightId)
+        && existing().ownerId == request.auth.uid
+        && isValidHighlight(incoming(), highlightId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'playerNote', 'momentType']);
+      allow delete: if isVerifiedUser() && isValidId(highlightId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /phoneLinks/{pairCode} {
+      allow get: if isSignedIn()
+        && pairCode.matches('^[A-Z0-9]{6,12}$')
+        && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && pairCode.matches('^[A-Z0-9]{6,12}$')
+        && isValidPhoneLink(incoming(), pairCode)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && pairCode.matches('^[A-Z0-9]{6,12}$')
+        && existing().ownerId == request.auth.uid
+        && isValidPhoneLink(incoming(), pairCode)
+        && incoming().ownerId == existing().ownerId
+        && incoming().pairCode == existing().pairCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform', 'gameTitle', 'companionId', 'phoneConnected', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && pairCode.matches('^[A-Z0-9]{6,12}$')
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

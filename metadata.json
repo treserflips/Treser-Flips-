@@ -1,0 +1,6 @@
+{
+  "name": "SquadLink",
+  "description": "Real-time AI gaming companion with phone voice bridge, custom anime/movie/cartoon personas, session memory, and gameplay highlight reel across all platforms.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

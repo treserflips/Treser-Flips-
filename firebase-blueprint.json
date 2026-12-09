@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, platform preferences, and active companion selection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredPlatform": { "type": "string", "enum": ["PC", "PS5", "Xbox", "Switch", "Steam Deck", "Mobile"] },
+        "banterLevel": { "type": "integer" },
+        "activeCompanionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredPlatform", "banterLevel", "activeCompanionId", "createdAt", "updatedAt"]
+    },
+    "CompanionPersona": {
+      "title": "CompanionPersona",
+      "description": "Custom AI character persona with authentic voice and personality.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "genre": { "type": "string", "enum": ["Anime", "Movie", "Cartoon", "Original"] },
+        "sourceInspiration": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "personality": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "trashTalkStyle": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "voiceName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "voiceStylePrompt": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "avatarColor": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "genre", "sourceInspiration", "tagline", "personality", "trashTalkStyle", "voiceName", "voiceStylePrompt", "avatarColor", "createdAt", "updatedAt"]
+    },
+    "CompanionAbility": {
+      "title": "CompanionAbility",
+      "description": "User-described custom ability dynamically generated and equipped on the AI companion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "category": { "type": "string", "enum": ["Tactical", "Banter", "Memory", "Vision", "Highlight"] },
+        "triggerPhrase": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "behaviorInstruction": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "quickTriggerLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "effectSummary": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "description", "category", "triggerPhrase", "behaviorInstruction", "quickTriggerLabel", "effectSummary", "enabled", "createdAt", "updatedAt"]
+    },
+    "GamingSession": {
+      "title": "GamingSession",
+      "description": "A recorded gaming session with AI memory recap and player tendencies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "platform": { "type": "string", "enum": ["PC", "PS5", "Xbox", "Switch", "Steam Deck", "Mobile"] },
+        "playMode": { "type": "string", "enum": ["Offline / Single-Player", "Co-Op / Online", "Couch / Local"] },
+        "companionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companionName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "memorableQuotes": { "type": "array", "description": "Up to 8 memorable session quotes." },
+        "playerTendencies": { "type": "string", "maxLength": 500 },
+        "durationSeconds": { "type": "integer" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "gameTitle", "platform", "playMode", "companionId", "companionName", "status", "summary", "memorableQuotes", "playerTendencies", "durationSeconds", "startedAt", "updatedAt"]
+    },
+    "SessionMessage": {
+      "title": "SessionMessage",
+      "description": "Individual transcript or event entry inside a gaming session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "companion", "event"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "role", "text", "createdAt"]
+    },
+    "HighlightMoment": {
+      "title": "HighlightMoment",
+      "description": "Saved gameplay highlight reel clip with companion commentary and voice replay.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "gameTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "platform": { "type": "string", "enum": ["PC", "PS5", "Xbox", "Switch", "Steam Deck", "Mobile"] },
+        "companionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companionName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "voiceName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "momentType": { "type": "string", "enum": ["Clutch", "Epic Fail", "Trash Talk", "Boss Clear", "Strategy Call"] },
+        "companionReaction": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "playerNote": { "type": "string", "maxLength": 300 },
+        "thumbnailAsset": { "type": "string", "maxLength": 300 },
+        "durationLabel": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "gameTitle", "platform", "companionId", "companionName", "voiceName", "title", "momentType", "companionReaction", "playerNote", "thumbnailAsset", "durationLabel", "createdAt"]
+    },
+    "PhoneLink": {
+      "title": "PhoneLink",
+      "description": "Active cross-device pairing state between desktop/console and smartphone.",
+      "type": "object",
+      "properties": {
+        "pairCode": { "type": "string", "minLength": 6, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platform": { "type": "string", "enum": ["PC", "PS5", "Xbox", "Switch", "Steam Deck", "Mobile"] },
+        "gameTitle": { "type": "string", "maxLength": 100 },
+        "companionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phoneConnected": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pairCode", "ownerId", "platform", "gameTitle", "companionId", "phoneConnected", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles (strictly owner-only read/write due to email PII)."
+    },
+    "/companions/{companionId}": {
+      "schema": { "$ref": "#/entities/CompanionPersona" },
+      "description": "Custom AI companion characters owned by the player."
+    },
+    "/abilities/{abilityId}": {
+      "schema": { "$ref": "#/entities/CompanionAbility" },
+      "description": "Custom player-forged AI companion abilities."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GamingSession" },
+      "description": "Gaming session records and persistent AI memory summaries."
+    },
+    "/sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SessionMessage" },
+      "description": "Dialogue transcript entries scoped under their parent gaming session."
+    },
+    "/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/HighlightMoment" },
+      "description": "Saved gameplay highlight reel moments."
+    },
+    "/phoneLinks/{pairCode}": {
+      "schema": { "$ref": "#/entities/PhoneLink" },
+      "description": "Cross-device phone pairing sessions."
+    }
+  }
+}
